@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<relativePath>../pom.xml</relativePath>
+		<groupId>damp.ekeko.php</groupId>
+		<artifactId>damp.ekeko.php</artifactId>
+		<version>1.0.0-SNAPSHOT</version> <!-- bump this -->
+	</parent>
+
+	<artifactId>damp.ekeko.php.plugin.test</artifactId>
+	<packaging>eclipse-test-plugin</packaging>
+
+	<properties>
+		<os-jvm-flags/> <!-- for the default case -->
+	</properties>
+
+	<build>
+		<sourceDirectory>src</sourceDirectory>
+
+		<plugins>
+			<plugin>
+				<groupId>org.eclipse.tycho</groupId>
+				<artifactId>target-platform-configuration</artifactId>
+				<version>${tycho.version}</version>
+				<configuration>
+					<dependency-resolution>
+						<extraRequirements>
+							<!-- Resolving bindings requires the index of PDT, which is not a dependency of its core plugin -->
+							<requirement>
+								<type>eclipse-feature</type>
+								<id>org.eclipse.php</id>
+								<versionRange>8.4.0</versionRange>
+							</requirement>
+						</extraRequirements>
+					</dependency-resolution>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.eclipse.tycho</groupId>
+				<artifactId>tycho-surefire-plugin</artifactId>
+				<version>${tycho.version}</version>
+
+				<configuration>
+					<useUIHarness>true</useUIHarness>
+					<useUIThread>false</useUIThread>
+					<argLine>-Xms128m -Xmx2048m ${os-jvm-flags}</argLine>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+	<profiles>
+		<profile>
+			<id>macosx-jvm-flags</id>
+			<activation>
+				<os>
+					<family>mac</family>
+				</os>
+			</activation>
+			<properties>
+				<os-jvm-flags>-XstartOnFirstThread</os-jvm-flags>
+			</properties>
+		</profile>
+	</profiles>
+</project>

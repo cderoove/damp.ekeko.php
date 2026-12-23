@@ -5,9 +5,9 @@
   (:use [damp.ekeko logic])
   (:use [damp.ekeko])
   (:use [damp.ekeko.php 
-         ast ;org.eclipse.php.internal.core.ast.nodes.ASTNode hierarchy
-         aststructure ;link between org.eclipse.php.internal.core.ast.nodes.ASTNode hierarchy and org.geclipse.dltk.core.IType hierarchy
-         astbindings ;link between org.eclipse.php.internal.core.ast.nodes.ASTNode hierarchy and org.eclipse.php.internal.core.ast.nodes.IBinding hierarchy
+         ast ;org.eclipse.php.core.ast.nodes.ASTNode hierarchy
+         aststructure ;link between org.eclipse.php.core.ast.nodes.ASTNode hierarchy and org.eclipse.dltk.core.IType hierarchy
+         astbindings ;link between org.eclipse.php.core.ast.nodes.ASTNode hierarchy and org.eclipse.php.core.ast.nodes.IBinding hierarchy
          bindings
          phpprojectmodel
          astnode
@@ -41,7 +41,7 @@
   (ekeko* [?keyw ?ast] 
           (ast|expression ?keyw ?ast))
   
-  ;;all expressions (belonging to org.eclipse.php.internal.core.ast.nodes.ASTNode hierarchy) and their inferred type (belonging to org.geclipse.dltk.core.IType hierarchy)
+  ;;all expressions (belonging to org.eclipse.php.core.ast.nodes.ASTNode hierarchy) and their inferred type (belonging to org.eclipse.dltk.core.IType hierarchy)
   (ekeko* [?keyw ?exp  ?type]
            (ast|expression-type ?keyw ?exp ?type))
   
@@ -61,7 +61,7 @@
                  (has :parameters ?fi ?ps)
                  (contains ?ps ?p)))
     
-  ;function invocations and the function binding they resolve to (beloning org.eclipse.php.internal.core.ast.nodes.IBinding hierarchy)
+  ;function invocations and the function binding they resolve to (beloning org.eclipse.php.core.ast.nodes.IBinding hierarchy)
   (ekeko* [?fi ?fb]
             (ast|functioninvocation-binding ?fi ?fb))
   

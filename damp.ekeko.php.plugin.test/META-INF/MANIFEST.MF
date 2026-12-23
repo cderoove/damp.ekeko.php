@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Tests for damp.ekeko.php.plugin
+Bundle-SymbolicName: damp.ekeko.php.plugin.test
+Bundle-Version: 1.0.0.qualifier
+Fragment-Host: damp.ekeko.php.plugin
+Require-Bundle: org.junit
+Bundle-RequiredExecutionEnvironment: JavaSE-25

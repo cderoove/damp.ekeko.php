@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature
+      id="damp.ekeko.php.feature"
+      label="Ekeko for PHP"
+      version="1.0.0.qualifier">
+
+   <description>
+      Extends Ekeko with relations for querying PHP projects.
+   </description>
+
+   <license url="">
+      Distributed under the Eclipse Public License (EPL) version 1.0.
+   </license>
+
+   <requires>
+      <import feature="damp.ekeko.feature" version="2.0.9" match="greaterOrEqual"/>
+      <import feature="org.eclipse.php" version="8.4.0" match="greaterOrEqual"/>
+   </requires>
+
+   <plugin
+         id="damp.ekeko.php.plugin"
+         download-size="0"
+         install-size="0"
+         version="0.0.0"
+         unpack="false"/>
+
+</feature>

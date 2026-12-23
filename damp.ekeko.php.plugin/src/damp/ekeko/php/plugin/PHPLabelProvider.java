@@ -1,15 +1,25 @@
 package damp.ekeko.php.plugin;
 
-import org.eclipse.jface.viewers.LabelProvider;
-import org.eclipse.php.internal.core.ast.nodes.ASTNode;
-import org.eclipse.php.internal.core.ast.rewrite.ASTRewriteFlattener;
+import java.util.List;
+
+import org.eclipse.php.core.ast.nodes.ASTNode;
 import org.eclipse.swt.graphics.Image;
 
-@SuppressWarnings("restriction")
-public class PHPLabelProvider extends LabelProvider {
+import baristaui.views.queryResult.SOULLabelProvider;
+
+/**
+ * Labels PHP nodes in query results, and leaves everything else (e.g., Java
+ * nodes) to the label provider of Ekeko itself.
+ */
+public class PHPLabelProvider extends SOULLabelProvider {
 
 	public static String asString(ASTNode node) {
-		return ASTRewriteFlattener.asString(node, null);
+		return PHPPrinter.print(node);
+	}
+
+	//query results are shown in tables, of which the rows are a single line high
+	private static String asLine(ASTNode node) {
+		return asString(node).replaceAll("\\s+", " ").trim();
 	}
 
 	@Override 
@@ -22,13 +32,17 @@ public class PHPLabelProvider extends LabelProvider {
 	}
 
 	@Override
-	public String getText(Object element) {
+	public String prettyPrint(Object element) {
+		//ASTNode.toString() prints an XML representation, also when called through List.toString()
 		if(element instanceof ASTNode) {
-			//PHP ASTNodes are  slow to print, and don't contain actual information
-			//return element.getClass().getName();
-			return asString((ASTNode) element);
-		} else {
-			return super.getText(element);
-		}	
+			return asLine((ASTNode) element);
+		} 
+		if(element != null && isEkekoWrapperForValue(element)) {
+			Object value = getWrappedValue(element);
+			if(value instanceof List && ((List<?>) value).stream().allMatch(ASTNode.class::isInstance)) {
+				return ((List<?>) value).stream().map(node -> asLine((ASTNode) node)).toList().toString();
+			}
+		}
+		return super.prettyPrint(element);
 	}
 }

@@ -8,8 +8,8 @@
      [phpprojectmodel :as pm]])
   (:import 
     [damp.ekeko.php.plugin PHPLabelProvider]
-    [org.eclipse.php.internal.core.ast.nodes 
-     ASTNode StructuralPropertyDescriptor ChildListPropertyDescriptor ChildPropertyDescriptor SimplePropertyDescriptor]))
+    [org.eclipse.php.core.ast.nodes 
+     ASTNode ReturnType StructuralPropertyDescriptor ChildListPropertyDescriptor ChildPropertyDescriptor SimplePropertyDescriptor]))
 
 
 ;; Disable XML representation of ASTNode on REPL to avoid stackoverflows
@@ -54,7 +54,7 @@
 
 (def
   packagename|pdt
-  "org.eclipse.php.internal.core.ast.nodes")
+  "org.eclipse.php.core.ast.nodes")
 
 
 (defn
@@ -85,7 +85,8 @@
 (def value|null? jdtastnode/nilvalue?)
 (def value|primitive? jdtastnode/primitivevalue?)
 (def value-unwrapped jdtastnode/value-unwrapped)
-(def owner jdtastnode/owner)
+;not a def, as that would not see the below extension of the protocol to PHP nodes
+(defn owner [x] (jdtastnode/owner x))
 
 
 
@@ -144,18 +145,20 @@
   (keyword (property-descriptor-id p)))
 
 (defn node-property-value [^ASTNode n ^StructuralPropertyDescriptor p]
-  (.getStructuralProperty n p))
+  (if
+    (identical? p ReturnType/RETURN_TYPE_PROPERTY)
+    ;PDT 8.4 lists this property, but does not support retrieving it
+    (.getName ^ReturnType n)
+    (.getStructuralProperty n p)))
 
 
 
 
+;; Depends on the PHP version as well as on the class of the node (e.g., attributes are PHP 8 only)
 (defn 
-  nodeclass-property-descriptors 
-  [^Class cls]
-  (try 
-    (damp.util.interop/get-invisible-field cls "PROPERTY_DESCRIPTORS" nil)
-    (catch java.lang.NoSuchFieldException e 
-       (damp.util.interop/get-invisible-field cls "PROPERTY_DESCRIPTORS_PHP5" nil))))
+  node-property-descriptors 
+  [^ASTNode node]
+  (.structuralPropertiesForType node))
   
 
 (extend-protocol
@@ -171,36 +174,36 @@
     (node-property-value n p)))
 
 
+(defn- 
+  property-reifier
+  [^StructuralPropertyDescriptor p]
+  (cond
+    (property-descriptor-child? p)
+    (fn [n]
+      (let [value (node-property-value n p)]
+        (if 
+          (ast? value)
+          value
+          (jdtastnode/make-value|nil n p))))
+    (property-descriptor-list? p)
+    (fn [n]
+      (jdtastnode/make-value|lst n p))
+    :default
+    (fn [n]
+      (jdtastnode/make-value|primitive n p))))
+
 (def 
-  node-ekeko-properties-for-class
+  ^:private
+  properties-for-descriptors
   (memoize
-    (fn [^Class nc]
-      (let [descriptors (nodeclass-property-descriptors nc)]
-        (zipmap (map (fn [^StructuralPropertyDescriptor p] 
-                       (keyword (property-descriptor-id p)))
-                     descriptors)
-                (map (fn [^StructuralPropertyDescriptor p]
-                       (cond
-                         (property-descriptor-child? p)
-                         (fn [n]
-                           (let [value (node-property-value n p)]
-                             (if 
-                               (ast? value)
-                               value
-                               (jdtastnode/make-value|nil n p))))
-                         (property-descriptor-list? p)
-                         (fn [n]
-                           (jdtastnode/make-value|lst n p))
-                         :default
-                         (fn [n]
-                          (jdtastnode/make-value|primitive n p))))
-                     descriptors)
-                )))))
+    (fn [descriptors]
+      (zipmap (map ekeko-keyword-for-property-descriptor descriptors)
+              (map property-reifier descriptors)))))
 
 (defn
   node-ekeko-properties
   [node]
-  (node-ekeko-properties-for-class (class node)))
+  (properties-for-descriptors (node-property-descriptors node)))
 
 
 (defn 
@@ -276,8 +279,7 @@
   (extend 
   ASTNode
   IAST
-  {:reifiers (fn [this] 
-               (node-ekeko-properties-for-class (class this)))})
+  {:reifiers node-ekeko-properties})
                                                   
                             
 (defn 
