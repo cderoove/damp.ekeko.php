@@ -10,7 +10,7 @@
     [damp.ekeko.php
      [astnode :as astnode]])
   (:import 
-    [org.eclipse.jdt.core.dom Expression]))
+    [org.eclipse.php.core.ast.nodes Expression]))
 
 ;; Logic relations
 
@@ -149,6 +149,7 @@
     [(ast :ClassDeclaration ?ast)]
      
     [(ast :TraitDeclaration ?ast)]
+    [(ast :EnumDeclaration ?ast)]
     [(ast :InterfaceDeclaration ?ast)]))
 
 (defn 
@@ -208,13 +209,14 @@
 
 (def 
   expression-subclasses
-  [:Assignment :BackTickExpression :CastExpression :ChainingInstanceCall :CloneExpression 
-    :ConditionalExpression :FullyQualifiedTraitMethodReference :NamespaceName :Identifier 
-    :IgnoreError :Include :InfixExpression :InstanceOfExpression :LambdaFunctionDeclaration
-    :ParenthesisExpression :PHPArrayDereferenceList :PostfixExpression :PrefixExpression
-    :Quote :Reference :Scalar :TraitAlias :TraitPrecedence :UnaryOperation :VariableBase
-    :ArrayCreation :ClassInstanceCreation :Dispatch :FieldAccess :MethodInvocation
-    :FunctionInvocation :ListVariable :StaticDispatch :StaticConstantAccess :StaticFieldAccess :StaticMethodInvocation
+  [:AnonymousClassDeclaration :ArrayElement :ArraySpreadElement :ArrowFunctionDeclaration :AsCallableExpression
+    :Assignment :BackTickExpression :CastExpression :CloneExpression 
+    :ConditionalExpression :DNFType :EmptyExpression :FullyQualifiedTraitMethodReference :NamespaceName :Identifier 
+    :IgnoreError :Include :InfixExpression :InstanceOfExpression :LambdaFunctionDeclaration :MatchExpression
+    :NamedExpression :ParenthesisExpression :PostfixExpression :PrefixExpression
+    :Quote :Reference :Scalar :ThrowExpression :TraitAlias :TraitPrecedence :UnaryOperation
+    :ArrayCreation :ClassInstanceCreation :FieldAccess :MethodInvocation
+    :FunctionInvocation :ListVariable :ReflectionConstantAccess :StaticConstantAccess :StaticFieldAccess :StaticMethodInvocation
     :Variable :ArrayAccess :ReflectionVariable :YieldExpression
    ])
 

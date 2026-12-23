@@ -11,8 +11,7 @@
      [astbindings :as astbindings]])
   (:import
     [org.eclipse.dltk.ast Modifiers] 
-    [org.eclipse.php.internal.core.ast.nodes BodyDeclaration$Modifier]
-    [org.eclipse.php.internal.core.ast.nodes 
+    [org.eclipse.php.core.ast.nodes 
      BodyDeclaration ASTNode StructuralPropertyDescriptor ChildListPropertyDescriptor ChildPropertyDescriptor SimplePropertyDescriptor]))
 
     

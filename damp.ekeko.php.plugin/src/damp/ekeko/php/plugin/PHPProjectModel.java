@@ -14,9 +14,10 @@ import org.eclipse.dltk.core.IModelElement;
 import org.eclipse.dltk.core.IScriptFolder;
 import org.eclipse.dltk.core.IScriptProject;
 import org.eclipse.dltk.core.ISourceModule;
-import org.eclipse.php.internal.core.ast.nodes.ASTNode;
-import org.eclipse.php.internal.core.ast.nodes.ASTParser;
-import org.eclipse.php.internal.core.ast.nodes.Program;
+import org.eclipse.php.core.ast.nodes.ASTNode;
+import org.eclipse.php.core.ast.nodes.ASTParser;
+import org.eclipse.php.core.ast.nodes.Program;
+import org.eclipse.php.internal.core.language.LanguageModelInitializer;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -66,6 +67,9 @@ public class PHPProjectModel extends ProjectModel {
 			return null;
 		if(sourceModule.isBuiltin())
 			return null;		
+		//stubs for the functions and classes that come with PHP, which PDT adds to every project
+		if(LanguageModelInitializer.isLanguageModelElement(sourceModule))
+			return null;
 		ASTParser parser = ASTParser.newParser(sourceModule);
 		try {
 			Program ast = parser.createAST(new NullProgressMonitor());
@@ -94,6 +98,10 @@ public class PHPProjectModel extends ProjectModel {
 		rootAST.accept(addingVisitor);
 	}
 	
+	private void removeNodes(Program rootAST) {
+		type2nodes.values().removeIf(node -> node.getRoot() == rootAST);
+	}
+	
 	@SuppressWarnings("unchecked")
 	public <T extends ASTNode> Iterable<T> getNodes(java.lang.Class<T> nodeType) {
 		return (Iterable<T>) type2nodes.get(nodeType);
@@ -119,10 +127,12 @@ public class PHPProjectModel extends ProjectModel {
 
 	public void processRemovedSourceModule(ISourceModule ism) {
 		Program old = ism2ast.remove(ism);
+		if(old != null)
+			removeNodes(old);
 	}
 
 	public void processChangedSourceModule(ISourceModule ism) {
-		Program old = ism2ast.remove(ism);
+		processRemovedSourceModule(ism);
 		processNewSourceModule(ism);
 	}
 

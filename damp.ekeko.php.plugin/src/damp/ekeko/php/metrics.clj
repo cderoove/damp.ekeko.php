@@ -1,5 +1,6 @@
 (ns damp.ekeko.php.metrics
   (:require 
+    [clojure.set]
     [damp.util.interop]
      [damp.ekeko.php
      [bindings :as bindings]]

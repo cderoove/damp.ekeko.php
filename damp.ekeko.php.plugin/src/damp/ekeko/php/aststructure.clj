@@ -41,8 +41,24 @@
     (el/equals-without-exception ?ast (.getElementAt ?program ?offset))))
 
 
+(defn
+  ast|expression-type 
+  "Relation between an expression and its inferred type (an org.eclipse.dltk.core.IType)."
+  [?key ?ast ?type]
+  (cl/fresh [?tbinding]
+           (astbindings/ast|expression-binding|type ?key ?ast ?tbinding)
+           (bindings/binding-element ?tbinding ?type)))
 
 
-
-
-  
+(defn 
+  ast|typedeclaration-type
+  "Relation between a type declaration and the type (an org.eclipse.dltk.core.IType) it declares."
+  [?ast ?type]
+  (cl/conda [(el/v- ?type)
+             (cl/fresh [?binding]
+                      (astbindings/ast|typedeclaration-binding|type ?ast ?binding)
+                      (bindings/binding-element ?binding ?type))]
+           [(el/v+ ?type)
+            (cl/!= nil ?type)
+            (element-declaration ?type ?ast)
+            (cl/!= nil ?ast)]))
